@@ -3,6 +3,7 @@ namespace tracky\scrobbler;
 
 use Doctrine\ORM\EntityManagerInterface;
 use tracky\dataprovider\Helper;
+use tracky\dataprovider\Provider;
 use tracky\datetime\DateTime;
 use tracky\model\Episode;
 use tracky\model\Movie;
@@ -166,12 +167,15 @@ class Scrobbler
             throw new UnexpectedValueException("Missing episode number");
         }
 
+        /**
+         * @var Provider $dataProvider
+         */
         list($dataProvider, $providerId) = $this->getDataProviderFromUniqueIds(Helper::TYPE_SHOW, $json["tvShowUniqueIds"] ?? $json["uniqueIds"] ?? []);
 
         $show = $this->showRepository->findOneBy([$dataProvider->getIdFieldName() => $providerId]);
         if ($show === null) {
             $show = new Show;
-            $dataProvider->setIdForShow($show, $providerId);
+            $dataProvider->setIdForEntity($show, $providerId);
             $dataProvider->fetchShow($show, false);
 
             $this->entityManager->persist($show);
@@ -201,12 +205,15 @@ class Scrobbler
 
     private function getMovie(array $json): Movie
     {
+        /**
+         * @var Provider $dataProvider
+         */
         list($dataProvider, $providerId) = $this->getDataProviderFromUniqueIds(Helper::TYPE_MOVIE, $json["uniqueIds"] ?? []);
 
         $movie = $this->movieRepository->findOneBy([$dataProvider->getIdFieldName() => $providerId]);
         if ($movie === null) {
             $movie = new Movie;
-            $dataProvider->setIdForMovie($movie, $providerId);
+            $dataProvider->setIdForEntity($movie, $providerId);
             $dataProvider->fetchMovie($movie);
 
             $this->entityManager->persist($movie);
