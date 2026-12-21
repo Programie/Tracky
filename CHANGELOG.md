@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Make sure cards have equal heights if placed next to each other
+
 ## [2.2.0] - 2026-12-21
 
 - Fixed throwing an PHP error on scrobble if movie or show does not exist yet
