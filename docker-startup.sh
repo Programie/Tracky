@@ -7,9 +7,11 @@ echo "Waiting for database..."
 timeout=${APP_DB_WAIT_TIMEOUT:-60}
 elapsed=0
 
-until php /app/bin/console dbal:run-sql "SELECT 1" >/dev/null 2>&1; do
+until last_error=$(php /app/bin/console dbal:run-sql "SELECT 1" 2>&1 >/dev/null); do
     if (( elapsed >= timeout )); then
         echo "Database connection timeout after ${timeout}s."
+        echo "Last error:"
+        echo "${last_error}"
         exit 1
     fi
 
