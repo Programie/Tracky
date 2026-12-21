@@ -3,7 +3,7 @@
 set -e
 
 echo "Waiting for database..."
-until php /app/bin/console doctrine:query:sql "SELECT 1" >/dev/null 2>&1; do
+until php /app/bin/console dbal:run-sql "SELECT 1" >/dev/null 2>&1; do
     sleep 1
 done
 
