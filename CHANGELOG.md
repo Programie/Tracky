@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.2.0] - 2026-12-21
+
+- Fixed throwing an PHP error on scrobble if movie or show does not exist yet
+- Docker: Timeout after 60 seconds while waiting for database on startup (can be changed using `APP_DB_WAIT_TIMEOUT`)
+- Upgraded all Symfony components to version 8.2
+
 ## [2.1.0] - 2026-10-16
 
 - Implemented episode range filter on "All episodes" page of a show (e.g. `S03E02-S06E05` to only list episodes in range of season 3 episode 2 to season 6 episode 5)
