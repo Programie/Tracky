@@ -51,7 +51,7 @@ class UserCollectionController extends AbstractController
         ];
     }
 
-    #[Route("/users/{username}/collections", name: "user_profile_collections_page", methods: ["GET"])]
+    #[Route("/users/{username:user}/collections", name: "user_profile_collections_page", methods: ["GET"])]
     public function getListPage(User $user, UserCollectionRepository $userCollectionRepository): Response
     {
         return $this->render("user/collections/collections.twig", [
@@ -60,7 +60,7 @@ class UserCollectionController extends AbstractController
         ]);
     }
 
-    #[Route("/users/{username}/collections.json", name: "user_profile_collections_json", methods: ["GET"])]
+    #[Route("/users/{username:user}/collections.json", name: "user_profile_collections_json", methods: ["GET"])]
     public function getCollectionsJson(User $user, UserCollectionRepository $userCollectionRepository): Response
     {
         $data = [];
@@ -72,7 +72,7 @@ class UserCollectionController extends AbstractController
         return $this->json($data);
     }
 
-    #[Route("/users/{username}/collections/{collection}", name: "user_profile_collection_page", methods: ["GET"])]
+    #[Route("/users/{username:user}/collections/{collection}", name: "user_profile_collection_page", methods: ["GET"])]
     public function getCollectionPage(User $user, UserCollection $collection, Request $request, TranslatorInterface $translator): Response
     {
         $sort = explode("/", trim($request->query->get("sort", "")), 2);
@@ -165,7 +165,7 @@ class UserCollectionController extends AbstractController
         }
     }
 
-    #[Route("/users/{username}/collections", name: "user_profile_collection_create_action", methods: ["POST"])]
+    #[Route("/users/{username:user}/collections", name: "user_profile_collection_create_action", methods: ["POST"])]
     #[IsGranted("IS_AUTHENTICATED")]
     public function createCollection(User $user, Request $request, UserCollectionRepository $userCollectionRepository, EntityManagerInterface $entityManager): Response
     {
@@ -199,7 +199,7 @@ class UserCollectionController extends AbstractController
         return $this->redirectToRoute("user_profile_collections_page", ["username" => $user->getUsername(), "flash" => "success", "action" => "create", "name" => $name]);
     }
 
-    #[Route("/users/{username}/collections/{collection}", name: "user_profile_collection_remove_action", methods: ["DELETE"])]
+    #[Route("/users/{username:user}/collections/{collection}", name: "user_profile_collection_remove_action", methods: ["DELETE"])]
     #[IsGranted("IS_AUTHENTICATED")]
     public function removeCollection(User $user, UserCollection $collection, EntityManagerInterface $entityManager): Response
     {
@@ -218,7 +218,7 @@ class UserCollectionController extends AbstractController
         return new Response("Collection removed");
     }
 
-    #[Route("/users/{username}/collections/{collection}/rename", name: "user_profile_collection_rename_action", methods: ["POST"])]
+    #[Route("/users/{username:user}/collections/{collection}/rename", name: "user_profile_collection_rename_action", methods: ["POST"])]
     #[IsGranted("IS_AUTHENTICATED")]
     public function renameCollection(User $user, UserCollection $collection, Request $request, UserCollectionRepository $userCollectionRepository, EntityManagerInterface $entityManager): Response
     {
@@ -251,7 +251,7 @@ class UserCollectionController extends AbstractController
         return $this->redirectToRoute("user_profile_collection_page", ["username" => $user->getUsername(), "collection" => $collection->getId(), "flash" => "success", "action" => "rename", "name" => $oldName, "new-name" => $name]);
     }
 
-    #[Route("/users/{username}/collections/{collection}/add-item", name: "user_profile_collection_add_item_action", methods: ["POST"])]
+    #[Route("/users/{username:user}/collections/{collection}/add-item", name: "user_profile_collection_add_item_action", methods: ["POST"])]
     #[IsGranted("IS_AUTHENTICATED")]
     public function addItemToCollection(User $user, UserCollection $collection, Request $request, UserCollectionItemRepository $userCollectionItemRepository, EntityManagerInterface $entityManager): Response
     {
@@ -291,7 +291,7 @@ class UserCollectionController extends AbstractController
         return new Response("Item added");
     }
 
-    #[Route("/users/{username}/collections/{collection}/{collectionItem}", name: "user_profile_collection_remove_item_action", methods: ["DELETE"])]
+    #[Route("/users/{username:user}/collections/{collection}/{collectionItem}", name: "user_profile_collection_remove_item_action", methods: ["DELETE"])]
     #[IsGranted("IS_AUTHENTICATED")]
     public function removeItemFromCollection(User $user, UserCollection $collection, UserCollectionItem $collectionItem, EntityManagerInterface $entityManager): Response
     {

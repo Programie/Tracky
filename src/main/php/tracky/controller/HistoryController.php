@@ -18,7 +18,7 @@ use tracky\watchstats\WatchStatsProvider;
 
 class HistoryController extends AbstractController
 {
-    #[Route("/users/{username}/history", name: "user_profile_history_page")]
+    #[Route("/users/{username:user}/history", name: "user_profile_history_page")]
     public function getPage(Request $request, User $user, ViewRepository $viewRepository, EpisodeRepository $episodeRepository, MovieRepository $movieRepository)
     {
         $page = $request->query->getInt("page", 1);

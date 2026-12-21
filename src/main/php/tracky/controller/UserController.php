@@ -120,7 +120,7 @@ class UserController extends AbstractController
         ]);
     }
 
-    #[Route("/users/{username}", name: "user_profile_page")]
+    #[Route("/users/{username:user}", name: "user_profile_page")]
     public function getProfilePage(User $user, ViewRepository $viewRepository, EpisodeRepository $episodeRepository, MovieRepository $movieRepository, Scrobbler $scrobbler): Response
     {
         $watchStatsProvider = new WatchStatsProvider($viewRepository, $user);
@@ -135,7 +135,7 @@ class UserController extends AbstractController
         ]);
     }
 
-    #[Route("/users/{username}/show-progress", name: "user_profile_show_progress_page")]
+    #[Route("/users/{username:user}/show-progress", name: "user_profile_show_progress_page")]
     public function getShowProgressForUser(User $user, ShowRepository $showRepository, ViewRepository $viewRepository): Response
     {
         return $this->render("user/show-progress.twig", [
