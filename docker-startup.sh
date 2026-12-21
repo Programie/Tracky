@@ -3,8 +3,18 @@
 set -e
 
 echo "Waiting for database..."
+
+timeout=${APP_DB_WAIT_TIMEOUT:-60}
+elapsed=0
+
 until php /app/bin/console dbal:run-sql "SELECT 1" >/dev/null 2>&1; do
+    if (( elapsed >= timeout )); then
+        echo "Database connection timeout after ${timeout}s."
+        exit 1
+    fi
+
     sleep 1
+    ((++elapsed))
 done
 
 echo "Database is ready."
