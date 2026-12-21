@@ -62,7 +62,7 @@
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4" id="collection-items" data-id="{{ collection.id }}">
             {% for item in items %}
                 <div class="col">
-                    <div class="position-relative">
+                    <div class="position-relative h-100">
                         {% if item.resolvedItem %}
                             {% if item.type == UserCollectionItemType.SHOW %}
                                 {% set itemName = item.resolvedItem.title %}
@@ -82,7 +82,7 @@
                             {% endif %}
                         {% else %}
                             {% set itemName = "" %}
-                            <div class="card">
+                            <div class="card h-100">
                                 <img class="card-img-top rounded-top image-poster" loading="lazy" src="{{ asset("missing-image-poster.svg") }}"/>
                                 <div class="card-body">
                                     <h5 class="card-title text-truncate" title="{{ "user.collections.item-not-found"|trans }}"><span class="badge text-bg-danger">{{ "error"|trans }}</span> {{ "user.collections.item-not-found"|trans }}</h5>

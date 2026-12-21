@@ -1,5 +1,5 @@
 {% set linkUrl = path("shows_show_page", {"show": show.id}) %}
-<div class="card">
+<div class="card h-100">
     <a href="{{ linkUrl }}">
         <img class="card-img-top rounded-top image-poster" loading="lazy" src="{{ path("shows_show_image", {"show": show.id}) }}"/>
     </a>
