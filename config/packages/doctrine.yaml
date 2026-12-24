@@ -13,7 +13,7 @@ doctrine:
       datetime: tracky\orm\types\DateTimeType
   orm:
     enable_native_lazy_objects: true
-    naming_strategy: doctrine.orm.naming_strategy.underscore_number_aware
+    naming_strategy: doctrine.orm.naming_strategy.default
     auto_mapping: true
     mappings:
       tracky:

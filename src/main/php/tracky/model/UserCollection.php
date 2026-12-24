@@ -16,7 +16,7 @@ class UserCollection extends BaseEntity
     #[ORM\Column(type: "string", nullable: false)]
     private string $name;
 
-    #[ORM\Column(name: "createdAt", type: "datetime", nullable: false)]
+    #[ORM\Column(type: "datetime", nullable: false)]
     private DateTime $createdAt;
 
     #[ORM\OneToMany(mappedBy: "collection", targetEntity: UserCollectionItem::class, cascade: ["persist"], orphanRemoval: true)]

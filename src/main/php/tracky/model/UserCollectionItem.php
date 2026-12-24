@@ -15,13 +15,13 @@ class UserCollectionItem extends BaseEntity
     #[ORM\JoinColumn(name: "collection", referencedColumnName: "id", nullable: false)]
     private UserCollection $collection;
 
-    #[ORM\Column(name: "type", enumType: UserCollectionItemType::class, type: "enum", options: ["values" => ["show", "season", "episode", "movie", "movieset"]])]
+    #[ORM\Column(enumType: UserCollectionItemType::class, type: "enum", options: ["values" => ["show", "season", "episode", "movie", "movieset"]])]
     protected UserCollectionItemType $type;
 
-    #[ORM\Column(name: "item", type: "integer", nullable: false)]
+    #[ORM\Column(type: "integer", nullable: false)]
     protected int $item;
 
-    #[ORM\Column(name: "addedAt", type: "datetime", nullable: false)]
+    #[ORM\Column(type: "datetime", nullable: false)]
     protected DateTime $addedAt;
 
     protected ?BaseEntity $resolvedItem = null;

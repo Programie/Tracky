@@ -31,7 +31,7 @@ class Show extends BaseEntity
     #[ORM\Column(type: "enum", options: ["values" => ["upcoming", "continuing", "ended"]], nullable: true)]
     private ?string $status;
 
-    #[ORM\Column(name: "lastUpdate", type: "datetime", nullable: true)]
+    #[ORM\Column(type: "datetime", nullable: true)]
     private ?DateTime $lastUpdate;
 
     #[ORM\OneToMany(mappedBy: "show", targetEntity: Season::class, cascade: ["persist"])]

@@ -20,7 +20,7 @@ class MovieSet extends BaseEntity
     #[ORM\Column(type: "string")]
     private string $title;
 
-    #[ORM\Column(name: "lastUpdate", type: "datetime", nullable: true)]
+    #[ORM\Column(type: "datetime", nullable: true)]
     private ?DateTime $lastUpdate;
 
     #[ORM\OneToMany(mappedBy: "movieSet", targetEntity: Movie::class, cascade: ["persist"])]

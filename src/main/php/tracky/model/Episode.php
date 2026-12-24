@@ -36,7 +36,7 @@ class Episode extends BaseEntity
     #[ORM\Column(type: "string")]
     private string $title;
 
-    #[ORM\Column(name: "firstAired", type: "date", nullable: true)]
+    #[ORM\Column(type: "date", nullable: true)]
     private ?Date $firstAired;
 
     public function getSeason(): Season

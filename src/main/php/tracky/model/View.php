@@ -17,10 +17,10 @@ class View extends BaseEntity
     #[ORM\Column(name: "datetime", type: "datetime")]
     protected DateTime $dateTime;
 
-    #[ORM\Column(name: "item", type: "integer")]
+    #[ORM\Column(type: "integer")]
     protected int $item;
 
-    #[ORM\Column(name: "type", enumType: ViewType::class, type: "enum", options: ["values" => ["episode", "movie"]])]
+    #[ORM\Column(enumType: ViewType::class, type: "enum", options: ["values" => ["episode", "movie"]])]
     protected ViewType $type;
 
     public function getUser(): User

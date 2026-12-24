@@ -16,7 +16,7 @@ class ScrobbleQueueItem extends BaseEntity
     #[ORM\Column(type: "text")]
     private string $json;
 
-    #[ORM\Column(name: "dateTime", type: "datetime")]
+    #[ORM\Column(type: "datetime")]
     private DateTime $dateTime;
 
     public function getUser(): User
