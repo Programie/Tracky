@@ -2,6 +2,7 @@
 namespace tracky\model;
 
 use Doctrine\ORM\Mapping as ORM;
+use JsonSerializable;
 use tracky\model\traits\Plot;
 use tracky\model\traits\PosterImage;
 use tracky\model\traits\DataProvider;
@@ -23,7 +24,7 @@ use tracky\ViewType;
         )
     ]
 )]
-class Movie extends BaseEntity
+class Movie extends BaseEntity implements JsonSerializable
 {
     use DataProvider;
     use Plot;
@@ -90,5 +91,18 @@ class Movie extends BaseEntity
     public function getViewType(): ViewType
     {
         return ViewType::MOVIE;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "id" => $this->getId(),
+            "title" => $this->getTitle(),
+            "tagline" => $this->getTagline(),
+            "year" => $this->getYear(),
+            "runtime" => $this->getRuntime(),
+            "plot" => $this->getPlot(),
+            "posterImageUrl" => $this->getPosterImageUrl()
+        ];
     }
 }

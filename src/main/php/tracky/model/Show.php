@@ -2,6 +2,7 @@
 namespace tracky\model;
 
 use Doctrine\ORM\Mapping as ORM;
+use JsonSerializable;
 use tracky\datetime\Date;
 use tracky\datetime\DateTime;
 use tracky\episoderange\EpisodeRanges;
@@ -15,7 +16,7 @@ use tracky\watchstats\WatchStatsProvider;
 
 #[ORM\Entity(repositoryClass: ShowRepository::class)]
 #[ORM\Table(name: "shows")]
-class Show extends BaseEntity
+class Show extends BaseEntity implements JsonSerializable
 {
     const STATUS_UPCOMING = "upcoming";
     const STATUS_CONTINUING = "continuing";
@@ -299,5 +300,15 @@ class Show extends BaseEntity
         }
 
         return (int)round(($watchedEpisode / $totalEpisodes) * 100);
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "id" => $this->getId(),
+            "title" => $this->getTitle(),
+            "plot" => $this->getPlot(),
+            "posterImageUrl" => $this->getPosterImageUrl()
+        ];
     }
 }
