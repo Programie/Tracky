@@ -2,6 +2,7 @@
 namespace tracky\model;
 
 use Doctrine\ORM\Mapping as ORM;
+use JsonSerializable;
 use tracky\datetime\Date;
 use tracky\model\traits\Plot;
 use tracky\model\traits\PosterImage;
@@ -20,7 +21,7 @@ use tracky\watchstats\WatchStatsProvider;
         )
     ]
 )]
-class Episode extends BaseEntity
+class Episode extends BaseEntity implements JsonSerializable
 {
     use Plot;
     use PosterImage;
@@ -132,5 +133,20 @@ class Episode extends BaseEntity
     public function __toString(): string
     {
         return sprintf("%dx%d %s", $this->getSeason()->getNumber(), $this->getNumber(), $this->getTitle());
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "id" => $this->getId(),
+            "show" => $this->getSeason()->getShow(),
+            "season" => $this->getSeason()->getNumber(),
+            "episode" => $this->getNumber(),
+            "title" => $this->getTitle(),
+            "firstAired" => $this->getFirstAired(),
+            "runtime" => $this->getRuntime(),
+            "plot" => $this->getPlot(),
+            "posterImageUrl" => $this->getPosterImageUrl()
+        ];
     }
 }

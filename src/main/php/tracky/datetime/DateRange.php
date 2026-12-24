@@ -2,8 +2,9 @@
 namespace tracky\datetime;
 
 use Exception;
+use JsonSerializable;
 
-class DateRange
+class DateRange implements JsonSerializable
 {
     private Date $startDate;
     private Date $endDate;
@@ -42,5 +43,13 @@ class DateRange
     public function getEndDate(): Date
     {
         return $this->endDate;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "start" => $this->getStartDate(),
+            "end" => $this->getEndDate()
+        ];
     }
 }
