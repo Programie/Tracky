@@ -15,7 +15,7 @@ class UserCollectionItem extends BaseEntity
     #[ORM\JoinColumn(name: "collection", referencedColumnName: "id", nullable: false)]
     private UserCollection $collection;
 
-    #[ORM\Column(name: "type", enumType: UserCollectionItemType::class, type: "string", columnDefinition: "ENUM('show', 'season', 'episode', 'movie', 'movieset') NOT NULL")]
+    #[ORM\Column(name: "type", enumType: UserCollectionItemType::class, type: "enum", options: ["values" => ["show", "season", "episode", "movie", "movieset"]])]
     protected UserCollectionItemType $type;
 
     #[ORM\Column(name: "item", type: "integer", nullable: false)]

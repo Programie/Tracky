@@ -13,7 +13,7 @@ trait DataProvider
     #[ORM\Column(name: "tvdbId", type: "integer", nullable: true)]
     private ?int $tvdbId;
 
-    #[ORM\Column(name: "dataProvider", type: "string", columnDefinition: "ENUM('tmdb', 'tvdb')", nullable: true)]
+    #[ORM\Column(name: "dataProvider", type: "enum", options: ["values" => ["tmdb", "tvdb"]], nullable: true)]
     private ?string $dataProvider;
 
     public function getTmdbId(): ?int

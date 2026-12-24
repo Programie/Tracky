@@ -28,7 +28,7 @@ class Show extends BaseEntity
     #[ORM\Column(type: "string")]
     private string $title;
 
-    #[ORM\Column(type: "string", columnDefinition: "ENUM('upcoming', 'continuing', 'ended')", nullable: true)]
+    #[ORM\Column(type: "enum", options: ["values" => ["upcoming", "continuing", "ended"]], nullable: true)]
     private ?string $status;
 
     #[ORM\Column(name: "lastUpdate", type: "datetime", nullable: true)]
