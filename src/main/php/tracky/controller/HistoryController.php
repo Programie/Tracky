@@ -115,22 +115,10 @@ class HistoryController extends AbstractController
             $itemsPerPage = 100;
         }
 
-        $pagination = new Pagination($page, $count, $itemsPerPage);
-
-        if ($dateRange === null) {
-            $firstPage = $viewRepository->getPaged($criteria, 1, $itemsPerPage, $type, $dateRange);
-            $lastPage = $viewRepository->getPaged($criteria, $pagination->getLastPage(), $itemsPerPage, $type, $dateRange);
-
-            if (!empty($firstPage) and !empty($lastPage)) {
-                $dateRange = new DateRange($lastPage[count($lastPage) - 1]->getDateTime()->toDate(), $firstPage[0]->getDateTime()->toDate());
-            }
-        }
-
         $views = $viewRepository->getPaged($criteria, $page, $itemsPerPage, $type, $dateRange);
 
         return $this->json([
-            "dateRange" => $dateRange,
-            "pagination" => $pagination,
+            "pagination" => new Pagination($page, $count, $itemsPerPage),
             "items" => HistoryEntry::getFromViews($views, $episodeRepository, $movieRepository, new WatchStatsProvider($viewRepository, $user))
         ]);
     }
