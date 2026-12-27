@@ -110,17 +110,12 @@ class HistoryController extends AbstractController
 
         $count = $viewRepository->count($criteria, $type, $dateRange);
 
-        $userSettings = $this->getUser()?->getSettings() ?? new UserSettings;
-
-        $itemsPerPage = $userSettings->getOptionValue(SettingName::PROFILE_HISTORY_ITEMS_PER_PAGE);
-        $maxPreviousNextPages = $userSettings->getOptionValue(SettingName::PROFILE_HISTORY_MAX_PREVIOUS_NEXT_PAGES);
-
-        $itemsPerPage = $request->query->getInt("itemsperpage", $itemsPerPage);
+        $itemsPerPage = $request->query->getInt("itemsperpage", 20);
         if ($itemsPerPage > 100) {
             $itemsPerPage = 100;
         }
 
-        $pagination = new Pagination($page, $count, $itemsPerPage, $maxPreviousNextPages);
+        $pagination = new Pagination($page, $count, $itemsPerPage);
 
         if ($dateRange === null) {
             $firstPage = $viewRepository->getPaged($criteria, 1, $itemsPerPage, $type, $dateRange);
