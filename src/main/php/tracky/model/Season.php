@@ -2,6 +2,7 @@
 namespace tracky\model;
 
 use Doctrine\ORM\Mapping as ORM;
+use JsonSerializable;
 use tracky\datetime\Date;
 use tracky\datetime\DateRange;
 use tracky\ImageFetcher;
@@ -20,7 +21,7 @@ use tracky\watchstats\WatchStatsProvider;
         )
     ]
 )]
-class Season extends BaseEntity
+class Season extends BaseEntity implements JsonSerializable
 {
     use PosterImage;
     use Plot;
@@ -208,5 +209,14 @@ class Season extends BaseEntity
         }
 
         return (int)round(($watchedEpisode / $totalEpisodes) * 100);
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "number" => $this->getNumber(),
+            "plot" => $this->getPlot(),
+            "posterImageUrl" => $this->getPosterImageUrl()
+        ];
     }
 }
