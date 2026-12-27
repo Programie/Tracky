@@ -144,4 +144,10 @@ class UserController extends AbstractController
             "watchStatsCollection" => (new WatchStatsProvider($viewRepository, $user))->getStatsForType(ViewType::EPISODE)
         ]);
     }
+
+    #[Route("/api/users/{username:user}/now-watching", name: "user_profile_now_watching_json")]
+    public function getNowWatchingJson(User $user, Scrobbler $scrobbler): Response
+    {
+        return $this->json($scrobbler->getNowWatching($user));
+    }
 }
