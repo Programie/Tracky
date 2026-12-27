@@ -82,8 +82,9 @@ class Pagination implements JsonSerializable
     public function jsonSerialize(): mixed
     {
         return [
-            "current" => $this->getCurrentPage(),
-            "total" => $this->getLastPage(),
+            "currentPage" => $this->getCurrentPage(),
+            "totalPages" => $this->getLastPage(),
+            "totalItems" => $this->totalItems,
             "itemsPerPage" => $this->itemsPerPage
         ];
     }
