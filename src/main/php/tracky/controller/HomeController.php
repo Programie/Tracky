@@ -11,6 +11,7 @@ use tracky\orm\ViewRepository;
 use tracky\scrobbler\Scrobbler;
 use tracky\settings\SettingName;
 use tracky\settings\UserSettings;
+use tracky\ShowHelper;
 use tracky\ViewType;
 use tracky\watchstats\WatchStatsProvider;
 
@@ -23,7 +24,8 @@ class HomeController extends AbstractController
         MovieRepository $movieRepository,
         ViewRepository $viewRepository,
         WatchStatsProvider $watchStatsProvider,
-        Scrobbler $scrobbler
+        Scrobbler $scrobbler,
+        ShowHelper $showHelper
     ): Response
     {
         $nowWatching = null;
@@ -48,7 +50,7 @@ class HomeController extends AbstractController
             $latestWatchedEpisodes = HistoryEntry::getFromViews($episodeViews, $episodeRepository, $movieRepository, $watchStatsProvider);
             $latestWatchedMovies = HistoryEntry::getFromViews($movieViews, $episodeRepository, $movieRepository, $watchStatsProvider);
 
-            $nextEpisodes = $this->getNextEpisodes($showRepository, $watchStatsProvider, $maxNextEpisodeShows);
+            $nextEpisodes = $showHelper->getNextEpisodes($showRepository, $watchStatsProvider, $maxNextEpisodeShows);
         }
 
         return $this->render("index.twig", [
@@ -59,32 +61,5 @@ class HomeController extends AbstractController
             "latestWatchedMovies" => $latestWatchedMovies,
             "nextEpisodes" => $nextEpisodes
         ]);
-    }
-
-    private function getNextEpisodes(ShowRepository $showRepository, WatchStatsProvider $watchStatsProvider, int $maxNextEpisodeShows)
-    {
-        /**
-         * @var list<array{Episode, DateTime}>
-         */
-        $episodes = [];
-
-        foreach ($showRepository->findAllWithEpisodes() as $show) {
-            $latestWatchedEpisode = $show->getLatestOrLeastRecentlyWatchedEpisodes($watchStatsProvider, 1, false)[0] ?? null;
-
-            if ($latestWatchedEpisode === null) {
-                continue;
-            }
-
-            $nextEpisode = $latestWatchedEpisode->episode->getNextEpisode();
-            if ($nextEpisode === null) {
-                continue;
-            }
-
-            $episodes[] = [$nextEpisode, $latestWatchedEpisode->itemWatchStats->getLastWatched()];
-        }
-
-        usort($episodes, fn($item1, $item2) => $item2[1] <=> $item1[1]);
-
-        return array_map(fn($item) => $item[0], array_slice($episodes, 0, $maxNextEpisodeShows));
     }
 }
