@@ -78,4 +78,48 @@ class HistoryController extends AbstractController
             "entries" => HistoryEntry::getFromViews($views, $episodeRepository, $movieRepository, new WatchStatsProvider($viewRepository, $user))
         ]);
     }
+
+    #[Route("/api/users/{username:user}/history", name: "user_profile_history_json")]
+    public function getJson(Request $request, User $user, ViewRepository $viewRepository, EpisodeRepository $episodeRepository, MovieRepository $movieRepository)
+    {
+        $page = $request->query->getInt("page", 1);
+
+        if ($page <= 0) {
+            $page = 1;
+        }
+
+        $type = ViewType::tryFrom(strtolower($request->query->get("type")));
+        $item = $request->query->getInt("item");
+
+        if (!$item) {
+            $item = null;
+        }
+
+        $dateRange = DateRange::fromString(trim($request->query->getString("startdate")), trim($request->query->getString("enddate", (new Date)->format("c"))), Date::class);
+
+        $criteria = ["user" => $user->getId()];
+
+        switch ($type) {
+            case ViewType::EPISODE:
+                $criteria["item"] = $item;
+                break;
+            case ViewType::MOVIE:
+                $criteria["item"] = $item;
+                break;
+        }
+
+        $count = $viewRepository->count($criteria, $type, $dateRange);
+
+        $itemsPerPage = $request->query->getInt("itemsperpage", 20);
+        if ($itemsPerPage > 100) {
+            $itemsPerPage = 100;
+        }
+
+        $views = $viewRepository->getPaged($criteria, $page, $itemsPerPage, $type, $dateRange);
+
+        return $this->json([
+            "pagination" => new Pagination($page, $count, $itemsPerPage),
+            "items" => HistoryEntry::getFromViews($views, $episodeRepository, $movieRepository, new WatchStatsProvider($viewRepository, $user))
+        ]);
+    }
 }

@@ -1,7 +1,9 @@
 <?php
 namespace tracky;
 
-class Pagination
+use JsonSerializable;
+
+class Pagination implements JsonSerializable
 {
     private const FIRST_PAGE = 1;
 
@@ -75,5 +77,15 @@ class Pagination
         }
 
         return $pages;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "currentPage" => $this->getCurrentPage(),
+            "totalPages" => $this->getLastPage(),
+            "totalItems" => $this->totalItems,
+            "itemsPerPage" => $this->itemsPerPage
+        ];
     }
 }

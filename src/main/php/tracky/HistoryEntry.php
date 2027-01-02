@@ -1,6 +1,7 @@
 <?php
 namespace tracky;
 
+use JsonSerializable;
 use tracky\model\Episode;
 use tracky\model\Movie;
 use tracky\model\View;
@@ -8,7 +9,7 @@ use tracky\orm\EpisodeRepository;
 use tracky\orm\MovieRepository;
 use tracky\watchstats\WatchStatsProvider;
 
-class HistoryEntry
+class HistoryEntry implements JsonSerializable
 {
     public function __construct(
         private readonly View $view,
@@ -72,5 +73,14 @@ class HistoryEntry
         }
 
         return $historyEntries;
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return [
+            "timestamp" => $this->view->getDateTime(),
+            "type" => $this->view->getType(),
+            "item" => $this->getItem()
+        ];
     }
 }

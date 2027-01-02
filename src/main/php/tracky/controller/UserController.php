@@ -16,6 +16,7 @@ use tracky\orm\ShowRepository;
 use tracky\orm\ViewRepository;
 use tracky\orm\UserRepository;
 use tracky\scrobbler\Scrobbler;
+use tracky\ShowHelper;
 use tracky\ViewType;
 use tracky\watchstats\WatchStatsProvider;
 
@@ -143,5 +144,40 @@ class UserController extends AbstractController
             "shows" => $showRepository->findAllWithEpisodes(),
             "watchStatsCollection" => (new WatchStatsProvider($viewRepository, $user))->getStatsForType(ViewType::EPISODE)
         ]);
+    }
+
+    #[Route("/api/users/{username:user}/now-watching", name: "user_profile_now_watching_json")]
+    public function getNowWatchingJson(User $user, Scrobbler $scrobbler): Response
+    {
+        return $this->json($scrobbler->getNowWatching($user));
+    }
+
+    #[Route("/api/users/{username:user}/recently-watched", name: "user_profile_recently_watched_json")]
+    public function getRecentlyWatchedJson(User $user, EpisodeRepository $episodeRepository, MovieRepository $movieRepository, ViewRepository $viewRepository, Request $request): Response
+    {
+        $limit = $request->query->getInt("limit", 10);
+        $viewTypeString = $request->query->getString("type");
+
+        $viewType = ViewType::tryFrom($viewTypeString);
+
+        if ($viewTypeString !== "" and $viewType === null) {
+            return new Response(sprintf("Invalid view type: %s", $viewTypeString), 400);
+        }
+
+        $watchStatsProvider = new WatchStatsProvider($viewRepository, $user);
+
+        $views = $viewRepository->findBy(criteria: ["user" => $user->getId()], orderBy: ["dateTime" => "desc"], limit: $limit, type: $viewType);
+
+        return $this->json(HistoryEntry::getFromViews($views, $episodeRepository, $movieRepository, $watchStatsProvider));
+    }
+
+    #[Route("/api/users/{username:user}/next-episodes", name: "user_profile_next_episodes_json")]
+    public function getNextEpisodesToWatchJson(User $user, ShowRepository $showRepository, ViewRepository $viewRepository, ShowHelper $showHelper, Request $request): Response
+    {
+        $limit = $request->query->getInt("limit", 10);
+
+        $watchStatsProvider = new WatchStatsProvider($viewRepository, $user);
+
+        return $this->json($showHelper->getNextEpisodes($showRepository, $watchStatsProvider, $limit));
     }
 }

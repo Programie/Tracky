@@ -374,6 +374,64 @@ class ShowController extends AbstractController
         return new Response("View removed from database");
     }
 
+    #[Route("/api/shows", name: "shows_json")]
+    public function getShowsJson(): Response
+    {
+        return $this->json($this->showRepository->findAll());
+    }
+
+    #[Route("/api/shows/{show}/seasons", name: "shows_season_json")]
+    public function getSeasonsJson(Show $show): Response
+    {
+        return $this->json($show->getSeasons()->toArray());
+    }
+
+    #[Route("/api/shows/{show}/seasons/{number}/episodes", name: "shows_episodes_json")]
+    public function getEpisodesJson(Show $show, int $number): Response
+    {
+        $season = $show->getSeason($number);
+        if ($season === null) {
+            throw new NotFoundHttpException("Season not found!");
+        }
+
+        return $this->json($season->getEpisodes()->toArray());
+    }
+
+    #[Route("/api/shows/{show}/all-episodes", name: "shows_all_episodes_json")]
+    public function getAllEpisodesJson(int $show, WatchStatsProvider $watchStatsProvider, Request $request): Response
+    {
+        $user = $this->getUser();
+        $show = $this->showRepository->findByIdWithEpisodes($show);
+
+        $filter = $request->query->getString("filter");
+        $episodeRange = EpisodeRanges::fromString($request->query->getString("range"));
+
+        $filters = [
+            "all" => fn() => $show->getAllEpisodes($episodeRange),
+            "random" => fn() => $show->getRandomEpisodes($this->getSettings()->getOptionValue(SettingName::SHOWS_MAX_EPISODES), $episodeRange)
+        ];
+
+        if ($user !== null) {
+            $filters = array_merge($filters, [
+                "latest-watched" => fn() => array_map(fn(WatchedEpisode $item) => $item->episode, $show->getLatestOrLeastRecentlyWatchedEpisodes($watchStatsProvider, $this->getSettings()->getOptionValue(SettingName::SHOWS_MAX_EPISODES), false, $episodeRange)),
+                "least-recently-watched" => fn() => array_map(fn(WatchedEpisode $item) => $item->episode, $show->getLatestOrLeastRecentlyWatchedEpisodes($watchStatsProvider, $this->getSettings()->getOptionValue(SettingName::SHOWS_MAX_EPISODES), true, $episodeRange)),
+                "most-watched" => fn() => array_map(fn(WatchedEpisode $item) => $item->episode, $show->getMostOrLeastWatchedEpisodes($watchStatsProvider, $this->getSettings()->getOptionValue(SettingName::SHOWS_MAX_EPISODES), false, $episodeRange)),
+                "least-watched" => fn() => array_map(fn(WatchedEpisode $item) => $item->episode, $show->getMostOrLeastWatchedEpisodes($watchStatsProvider, $this->getSettings()->getOptionValue(SettingName::SHOWS_MAX_EPISODES), true, $episodeRange)),
+                "unwatched" => fn() => $show->getUnwatchedEpisodes($watchStatsProvider, $episodeRange)
+            ]);
+        }
+
+        if (!isset($filters[$filter])) {
+            $filter = "all";
+        }
+
+        return $this->json([
+            "filter" => $filter,
+            "range" => $episodeRange,
+            "items" => $filters[$filter]()
+        ]);
+    }
+
     private function returnImage(Show|Season|Episode $entry, ImageFetcher $imageFetcher): Response
     {
         $url = $entry->getPosterImageUrl();

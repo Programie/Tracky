@@ -1,9 +1,10 @@
 <?php
 namespace tracky\episoderange;
 
+use JsonSerializable;
 use tracky\model\Episode;
 
-class EpisodeRanges
+class EpisodeRanges implements JsonSerializable
 {
     /**
      * @var EpisodeRange[]
@@ -46,6 +47,11 @@ class EpisodeRanges
         }
 
         return implode(",", $parts);
+    }
+
+    public function jsonSerialize(): mixed
+    {
+        return $this->toString();
     }
 
     public function addRange(EpisodeRange $range)
